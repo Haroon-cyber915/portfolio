@@ -1,0 +1,6 @@
+/* brand.css — the round portrait in the nav. */
+
+html .nav .mark{--mk:48px;display:flex;align-items:center}
+@media (max-width:719px){html .nav .mark{--mk:42px}}
+html .nav .mark .me{width:var(--mk);height:var(--mk);border-radius:50%;display:block;flex:none;
+  position:relative;object-fit:cover;box-shadow:0 0 0 2.5px var(--paper)}

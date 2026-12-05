@@ -1,0 +1,168 @@
+﻿/* scenes.css — how items arrive as the page scrolls (2026-10-02; reworked
+   2026-10-03; made light 2026-10-05). The markup is src/motion/scenes.js (its
+   header has his words); what arrives on each page is src/motion/plans.js.
+
+   2026-10-05. Haroon: "the pages have been very laggy and non consistent and
+   messy." Measured in Chrome, scrolling each page top to bottom: with the
+   arrivals on, the home page managed 6 frames a second and Integrations 35
+   (a third of its frames late), the system and expertise pages lost 12–34%
+   of theirs; with every animation off, all twenty-six held 58 with none
+   late. The cost was the staging inside each item — a card's picture
+   developing through a filter, its wires drawing, its title word by word,
+   its text inked in through a mask, its tools popping; a logo traced stroke
+   by stroke, a sheen run across it; photographs out of a blur — dozens of
+   things on the main thread for every item on screen. Keeping only each
+   item's own arrival brought the home page to 52.
+
+   So an item now arrives as one thing, and only with what the browser can
+   run beside the page rather than in it: opacity and position. Each kind
+   keeps its own gesture — cards and photographs rise into place, logos and
+   tiles settle from a little below and smaller, rows come in from the left,
+   labels slide and draw their rule, paragraphs rise a short way — and items
+   in a row still arrive a beat apart, left to right, scrubbed by the scroll
+   and run backwards when it is scrolled back. The four styles of 2026-10-02
+   (stand up, flip and trace, ink line, out of depth) are gone with their
+   costs; git has them (5c72700 and before).
+
+   Unchanged: on a desktop at least 1024px wide and 620px tall the home
+   page's first screen holds while "What I do" slides up over it and it dims
+   (he asked to keep that: "Keep the page turning animation. But just for
+   the First View Port"), and his name goes up into the nav (navbar.css).
+
+   With reduced motion, or without scroll timelines, nothing here applies:
+   every element is simply at rest. Every selector starts with `html`, as in
+   theme.css and motion.css. */
+
+/* ---- the wrappers around the home page's first screen: not boxes unless
+        it is held ------------------------------------------------------------ */
+html .track,html .scene,html .panel{display:contents}
+
+@supports (animation-timeline: view()){
+
+/* ==========================================================================
+   THE HOME PAGE'S FIRST SCREEN. It is held exactly where it opened, under
+   the nav, for one screen of scroll, while "What I do" slides up over it —
+   arriving under the nav at the moment the first screen is let go — and it
+   dims. The scene is the height under the nav (100svh − 80px, S below), so
+   the track is 2S and the next section is pulled up by S.
+   ========================================================================== */
+@media (prefers-reduced-motion:no-preference) and (min-width:1024px) and (min-height:620px){
+  html .first.t-home{display:block;position:relative;height:calc(200svh - 160px)}
+  html .first.t-home>.scene{display:block;position:sticky;top:80px;height:calc(100svh - 80px)}
+  html .first.t-home>.scene>.panel{display:block;position:relative;height:100%}
+  html .first.t-home>.scene>.panel::after{content:"";position:absolute;top:0;bottom:0;left:calc(50% - 50vw);right:calc(50% - 50vw);
+    z-index:40;pointer-events:none;background:var(--ink);opacity:0;
+    animation:s-dim linear both;animation-timeline:scroll(root);animation-range:0px calc(100svh - 80px)}
+  @keyframes s-dim{to{opacity:.3}}
+  html .first.t-home+.own{display:block;position:relative;margin-top:calc(80px - 100svh);
+    margin-inline:calc(-1 * var(--bl)) calc(-1 * var(--br));padding-inline:var(--bl) var(--br);
+    background:var(--paper) url(/specks.svg) 0 0/1200px 1200px;border-radius:28px 28px 0 0;
+    box-shadow:0 -22px 50px -18px rgba(27,27,25,.28)}
+  /* the name rides above the dimming — it is on its way to the nav — and
+     the copy does not drift out, since the screen is held */
+  html .first.t-home .hero h1{position:relative;z-index:41}
+  html .first.t-home .hero>div:first-child,html .first.t-home .hero>.cluster{animation:none}
+}
+
+@media (prefers-reduced-motion:no-preference){
+
+  /* how far the sliding section reaches past its column: to the window's edges */
+  html .track.t-home{--bl:calc((100vw - min(1080px,100vw)) / 2 + var(--edge));--br:var(--bl)}
+
+  /* ---- an item's window: the first --fw of its own entry, a column --col
+          × --cs behind the first of its row ------------------------------ */
+  html .it{view-timeline:--it block;--p0:calc(var(--col,0) * var(--cs,5vh));--pw:var(--fw,28vh)}
+  html .it.k-a,html .it.k-d{--fw:34vh}
+  html .it.k-b,html .row.it{--fw:26vh}
+  html .it.k-t{--fw:24vh}
+  /* items that already name a timeline of their own keep it */
+  html .xp li.it{view-timeline-name:--it,--row;view-timeline-axis:block,block}
+  html .sect.it{view-timeline-name:--it,--mo-sect;view-timeline-axis:block,block}
+
+  /* ---- the gestures: opacity and position only --------------------------- */
+  @keyframes s-card{from{opacity:0;translate:0 64px}}
+  @keyframes s-tile{from{opacity:0;translate:0 18px;scale:.92}}
+  @keyframes s-in{from{opacity:0;translate:-22px 0}}
+  @keyframes s-rise{from{opacity:0;translate:0 26px}}
+  @keyframes s-slide{from{opacity:0;translate:-26px 0}}
+  @keyframes s-fade-x{from{opacity:0;translate:-14px 0}}
+  @keyframes s-draw-x{from{scale:0 1}}
+
+  /* ==========================================================================
+     HEADS: labels slide in and draw their rule, headings rise, as they come
+     up the screen. A page's first screen runs on load (motion.css).
+     ========================================================================== */
+  html :is(.lab,.slabel,.ghead,.wsplit:not(.wload)){view-timeline:--hd block}
+  html .lab>span{display:inline-block;animation:s-slide linear both;animation-timeline:--hd;animation-range:entry 0vh entry 15vh}
+  html .lab::after{transform-origin:0 50%;animation:s-draw-x linear both;animation-timeline:--hd;animation-range:entry 2vh entry 24vh}
+  html .slabel{animation:s-slide linear both;animation-timeline:--hd;animation-range:entry 0vh entry 17vh}
+  html .ghead :is(.ring,.n){animation:s-slide linear both;animation-timeline:--hd;animation-range:entry 0vh entry 17vh}
+  html .wsplit:not(.wload){animation:s-rise linear both;animation-timeline:--hd;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry 0vh entry 22vh}
+
+  /* ---- cards: rise into place -------------------------------------------- */
+  /* (the class is doubled to outrank the ported page's own column stagger,
+     .skills .skill:nth-child(3n+2) and the like, which set a range) */
+  html .it.k-a.k-a{animation:s-card linear both;animation-timeline:--it;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw))}
+
+  /* ---- logos, tiles, guards: settle from a little below and smaller ------ */
+  html .it.k-b{animation:s-tile linear both;animation-timeline:--it;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw))}
+
+  /* ---- rows: in from the left --------------------------------------------- */
+  html :is(.row.it,.it.k-c:is(li,.way,.gh),.limits>li.it){animation:s-in linear both;animation-timeline:--it;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw))}
+
+  /* ---- photographs and screens: rise, as cards do; the sector photographs
+          keep their drift behind the card (motion.css) ----------------------- */
+  html .it.k-d.k-d{animation:s-card linear both;animation-timeline:--it;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw))}
+  html .sect.it{clip-path:none}
+
+  /* ---- paragraphs: rise a short way --------------------------------------- */
+  html .it.k-t{animation:s-rise linear both;animation-timeline:--it;animation-timing-function:cubic-bezier(.22,.7,.3,1);
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw))}
+
+  /* the node inventory: the bar rises, and is built a type at a time */
+  html .inv.it{animation:s-rise linear both;animation-timeline:--it;
+    animation-range:entry var(--p0) entry calc(var(--p0) + var(--pw) * .4)}
+  html .inv.it>span{transform-origin:0 50%;animation:s-draw-x linear both;animation-timeline:--it;
+    animation-range:entry calc(var(--p0) + var(--pw) * (.1 + var(--k,0) * .07)) entry calc(var(--p0) + var(--pw) * (.36 + var(--k,0) * .07))}
+  html .inv>span:nth-child(2){--k:1}html .inv>span:nth-child(3){--k:2}html .inv>span:nth-child(4){--k:3}html .inv>span:nth-child(5){--k:4}
+  html .inv>span:nth-child(6){--k:5}html .inv>span:nth-child(7){--k:6}html .inv>span:nth-child(8){--k:7}html .inv>span:nth-child(n+9){--k:8}
+}
+
+/* ---- side by side: items in a row a beat apart, left to right ------------- */
+@media (prefers-reduced-motion:no-preference) and (min-width:720px){
+  html .sects>.it:nth-child(3n+2){--col:1}
+  html .sects>.it:nth-child(3n+3){--col:2}
+  html .icards>.it:nth-child(2n){--col:1}
+  /* a run of tool badges ripples along, a few at a time */
+  html .tools>.it{--cs:.8vh;--col:mod(var(--i),10)}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:720px) and (max-width:1000px){
+  html .sects>.it:nth-child(n){--col:0}html .sects>.it:nth-child(2n){--col:1}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:900px){
+  /* The last things on a register page can only rise as far as the page
+     lets them — about 250px above its foot — while their windows need up to
+     a third of a screen: the foot gets room that grows with the screen. */
+  html main:has(.body-run){padding-bottom:max(0px, calc(40vh - 240px))}
+  html .guards>.it:nth-child(2n){--col:1}
+  html .gates>.it:nth-child(4n+2){--col:1}html .gates>.it:nth-child(4n+3){--col:2}html .gates>.it:nth-child(4n+4){--col:3}
+  html .cats>.it{--cs:3vh}
+  html .cats>.it:nth-child(2){--col:1}html .cats>.it:nth-child(3){--col:2}html .cats>.it:nth-child(4){--col:3}
+  html .cats>.it:nth-child(5){--col:4}html .cats>.it:nth-child(6){--col:5}html .cats>.it:nth-child(n+7){--col:6}
+  html .icards>.it:nth-child(n){--col:0}
+  html .icards>.it:nth-child(3n+2){--col:1}html .icards>.it:nth-child(3n+3){--col:2}
+}
+@media (prefers-reduced-motion:no-preference) and (min-width:1150px){
+  html .icards>.it:nth-child(n){--col:0}
+  html .icards>.it:nth-child(4n+2){--col:1}html .icards>.it:nth-child(4n+3){--col:2}html .icards>.it:nth-child(4n+4){--col:3}
+}
+/* How it runs, as a list (under 900px): each step comes in as a row */
+@media (prefers-reduced-motion:no-preference) and (max-width:899px){
+  html .fs{animation:s-in linear both;animation-timeline:view();animation-range:entry 0% entry 26vh}
+}
+}

@@ -1,0 +1,47 @@
+﻿---
+import Site from '../../layouts/Site.astro';
+import ported from '../../html/work.html?raw';
+import home from '../../html/home.html?raw';
+import { withWords } from '../../motion/words.js';
+import { withIntegrationsLink } from '../../integrations/nav.js';
+import { withBrandMark } from '../../brand/mark.js';
+import { withGallery } from '../../work/gallery.js';
+import { workScenes } from '../../motion/plans.js';
+import { withBoot } from '../../motion/boot.js';
+import '../../styles/page-base.css';
+import '../../styles/page-work.css';
+import '../../styles/gallery.css';
+import '../../styles/mobile.css';
+import '../../styles/motion.css';
+import '../../styles/scenes.css';
+import '../../styles/navbar.css';
+import '../../styles/boot.css';
+import '../../styles/brand.css';
+import '../../styles/theme.css'; // last: the theme overrides the page tokens
+
+/* work.html is the register as ported: rows under group headers. Since
+   2026-10-04 the page shows it as a gallery — a card for every system, with
+   the picture that covers it — built from those rows at build time
+   (src/work/gallery.js), each card opening its system's page. The title is
+   split into words for motion.css, and rises on load. */
+/* Since 2026-10-08 it opens as the home page does (src/motion/boot.js,
+   boot.css), which wraps the page last. */
+const body = withBoot(withBrandMark(withIntegrationsLink(workScenes(withWords(withGallery(ported, { home }), [/<h1 class="serif"[^>]*>/], 'load')))));
+
+const title = 'AI Automation Portfolio: 16 Systems — Haroon Parvaiz';
+const description =
+  '16 systems by Haroon Parvaiz: n8n automations, AI voice agents and two SaaS platforms. Nine delivered, seven built; every figure counted or attributed.';
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'AI automation portfolio',
+  description,
+  url: new URL('/work/', Astro.site).href,
+  author: { '@id': new URL('/#person', Astro.site).href },
+};
+---
+
+<Site title={title} description={description} jsonLd={jsonLd}>
+  <Fragment set:html={body} />
+</Site>
